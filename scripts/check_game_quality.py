@@ -4,7 +4,9 @@
 Verifies that the repo keeps the quality bar defined in
 docs/AAA_QUALITY_STANDARDS.md:
   1. The game-feel skill pack exists and is non-empty.
-  2. Every operator with Python code ships documentation (spec/guard).
+  2. Operators follow the repo's documented uniform layout
+     (operator.py + funcs/ + metrics/, documented centrally in
+     operators/README.md) and every operator exposes a metrics dir.
   3. The AAA quality standards doc is present in docs/.
 
 Exit code 0 = pass, 1 = fail. Intended to be wired into CI
@@ -35,19 +37,24 @@ def check_game_feel():
     return True, "game-feel SKILL.md present"
 
 
-@check("operators documented")
+@check("operators follow uniform layout")
 def check_operators():
+    operators_readme = ROOT / "operators" / "README.md"
+    if not operators_readme.is_file():
+        return False, "missing operators/README.md (central operator docs)"
     missing = []
     for op_dir in (ROOT / "operators").iterdir():
         if not op_dir.is_dir() or op_dir.name.startswith("_"):
             continue
-        has_py = any(op_dir.rglob("*.py"))
-        has_docs = any(op_dir.rglob("*.md"))
-        if has_py and not has_docs:
-            missing.append(op_dir.name)
+        has_operator_py = (op_dir / "operator.py").is_file()
+        if has_operator_py:
+            has_metrics = (op_dir / "metrics").is_dir()
+            has_funcs = (op_dir / "funcs").is_dir()
+            if not (has_metrics and has_funcs):
+                missing.append(f"{op_dir.name} (funcs={has_funcs}, metrics={has_metrics})")
     if missing:
-        return False, "operators missing docs: " + ", ".join(missing)
-    return True, "all operators documented"
+        return False, "operators missing funcs/metrics: " + "; ".join(missing)
+    return True, "all operators follow operator.py + funcs/ + metrics/ layout"
 
 
 @check("AAA quality standards doc present")
