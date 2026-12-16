@@ -1,0 +1,41 @@
+# =============================================================
+# 3AGameFactory — requirements.txt
+# Organized by layer. Install only what you need:
+#   pip install -r requirements.txt            # core (lightweight)
+#   pip install -r requirements.txt[3d]        # + 3D asset generation stack
+#   pip install -r requirements-3d.txt        # alternative: full 3D stack file
+# =============================================================
+
+# ---------- Core (pipeline, operators, common utilities) ----------
+numpy>=1.24
+pillow>=10.0
+requests>=2.31
+pyyaml>=6.0
+tqdm>=4.65
+
+# ---------- Image generation ----------
+# torch is required by SDXL-Turbo / Seedream / Qwen-Edit model adapters.
+# Install the CUDA build matching your driver from https://pytorch.org
+# torch>=2.1
+# torchvision>=0.16
+
+# ---------- HTTP / remote asset APIs (Meshy, Tripo, Hunyuan API...) ----------
+httpx>=0.25
+
+# ---------- 3D asset processing (install for gen_3d_object / gen_3d_scene) ----------
+# trimesh>=4.0
+# scipy>=1.10
+# open3d>=0.17
+# pygltflib>=1.15
+
+# ---------- Motion / rigging (gen_motion: MoMask, Puppeteer) ----------
+# See models/gen_motion/README.md — the motion stack is installed via
+# scripts/asset_env_setup and needs a CUDA-capable PyTorch build.
+
+# ---------- Audio ----------
+# soundfile>=0.12
+# librosa>=0.10
+
+# ---------- Dev / QA ----------
+pytest>=7.4
+ruff>=0.4
